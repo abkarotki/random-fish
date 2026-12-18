@@ -10,6 +10,12 @@ PYTHONS ?= 3.13 3.14 3.15
 
 AGAINST ?= origin/main
 
+# Where `doc-serve` listens. The default is every interface, so the docs built
+# on a headless dev server open in a browser elsewhere; DOC_HOST=127.0.0.1
+# keeps them to this machine.
+DOC_HOST ?= 0.0.0.0
+DOC_PORT ?= 8000
+
 
 ##@ Checks
 
@@ -74,6 +80,11 @@ apidoc:  ## Regenerate the API reference stubs in docs/modules/
 doc: apidoc  ## Build the HTML documentation into docs/build/, warnings are errors
 	rm -rf $(DOC_OUT)
 	uv run --group doc sphinx-build -j auto -b html -W --keep-going -q docs $(DOC_OUT)
+
+.PHONY: doc-serve
+doc-serve: doc  ## Build the documentation and serve it over HTTP [DOC_HOST=0.0.0.0 DOC_PORT=8000]
+	@echo "Serving $(DOC_OUT) on http://$(DOC_HOST):$(DOC_PORT)/ (Ctrl+C to stop)"
+	uv run python -m http.server $(DOC_PORT) --bind $(DOC_HOST) --directory $(DOC_OUT)
 
 
 ##@ Build
@@ -140,4 +151,4 @@ help:  ## Show this help
 		/^##@ / {printf "\n%s\n", substr($$0, 5); next} \
 		/^[a-z][a-zA-Z0-9_-]*:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo
-	@echo "Variables: PYTHONS, AGAINST, VERSION, MSG, BRANCH, REF"
+	@echo "Variables: PYTHONS, AGAINST, VERSION, MSG, BRANCH, REF, DOC_HOST, DOC_PORT"
