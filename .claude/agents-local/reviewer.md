@@ -7,3 +7,6 @@
   assertion on one random value.
 - Checks: `make lint`, `make coverage`, `uv run python -c ...` for a short
   script.
+- A class of the change whose members are out of the order of `coder.md` is
+  a finding (code that was not touched is not). Nothing in `make lint`
+  checks it: the reviewer is the check.

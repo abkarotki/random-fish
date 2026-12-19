@@ -10,6 +10,43 @@ pip install random-fish
 
 See `examples/demo/` for nested generators, sync and async.
 
+### Relative to now
+
+```python
+from datetime import timedelta
+
+from random_fish import RandomDateTime
+
+last_month = RandomDateTime.past(timedelta(days=30))
+next_week = RandomDateTime.future(timedelta(days=7))
+around_now = RandomDateTime.between(timedelta(hours=1), timedelta(hours=1))
+week_a_month_ago = RandomDateTime.past(
+    timedelta(days=7), offset=timedelta(days=-30)
+)
+```
+
+`offset` shifts the base (now) for `past` and `future`: negative into the
+past, positive into the future (`between` has none). The values are naive
+(local time); for aware values use `RandomDateTime(min, max)` with aware
+bounds. Dates and times of day come from a drawn value: `next(fish).date()`
+and `next(fish).time()`.
+
+Assumptions:
+
+- The range is formed when the builder is called (the creation of the
+  fish), from the clock plus `offset`. A fish that lives long enough sees
+  its future become the present or the past; the consumer decides when to
+  build it.
+- The values are naive local time, so a daylight-saving change may shift
+  the range.
+- Dates near the year 1 or 9999 and a huge span or offset raise the
+  `OverflowError` of `datetime`.
+- The one-microsecond margin goes through float timestamps: far from 1970
+  (before about 1700 or after about 2250) it can round away, and now itself
+  can be drawn.
+- A `past` range stays where it was formed and slides away from the present
+  as the process lives on.
+
 ## Ready-made fishes (contrib)
 
 ```python
