@@ -21,7 +21,9 @@ problems.
   `random_fish/__init__.py`.
 - `examples/demo/` the nested usage, `examples/performance/` sync against
   async.
-- `tests/test_<module>.py` for each module.
+- `random_fish/contrib/`: ready-made fishes (`people`, `animals`,
+  `adjectives`, `colors`, `jobs`), not re-exported by the root.
+- `tests/test_<module>.py` for each module, `tests/contrib/` for contrib.
 
 ## Commands
 
