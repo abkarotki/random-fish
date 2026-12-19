@@ -93,7 +93,7 @@ class RandomMap(
         return val
 
     async def __anext__(self) -> dict[KeyTypeVar, ValueTypeVar]:
-        val = {k: v for k, v in self}
+        val = {k: v async for k, v in self}
         if __debug__:
             logger.debug("instance: %r. value: %r.", self, val)
         return val

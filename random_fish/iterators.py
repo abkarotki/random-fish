@@ -39,7 +39,7 @@ class RandomFishIterator(
             yield val
 
     async def __aiter__(self) -> t.AsyncIterator[ItemTypeVar]:
-        _len = self._get_len()
+        _len = await self._aget_len()
         for _i in range(_len):
             val = await anext(self._fish)
             if __debug__:
@@ -52,3 +52,8 @@ class RandomFishIterator(
         if isinstance(self._len, int):
             return self._len
         return next(self._len)
+
+    async def _aget_len(self) -> int:
+        if isinstance(self._len, int):
+            return self._len
+        return await anext(self._len)
