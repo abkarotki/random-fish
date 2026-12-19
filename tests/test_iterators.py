@@ -85,3 +85,18 @@ class RandomFishIteratorValidationTestCase(IsolatedAsyncioTestCase):
             with self.subTest(bad=bad):
                 with self.assertRaisesRegex(TypeError, "item"):
                     RandomFishIterator(item=bad, len=2)  # type: ignore[arg-type]
+
+    def test_a_class_as_len_is_a_type_error_at_construction(self):
+        with self.assertRaisesRegex(TypeError, "the class RandomInt") as ctx:
+            RandomFishIterator(
+                item=RandomInt(1, 2),
+                len=RandomInt,  # type: ignore[arg-type]
+            )
+
+        self.assertNotIn("_ProtocolMeta", str(ctx.exception))
+
+    def test_a_class_as_item_is_named_by_itself(self):
+        with self.assertRaisesRegex(TypeError, "the class RandomInt") as ctx:
+            RandomFishIterator(item=RandomInt, len=2)  # type: ignore[arg-type]
+
+        self.assertNotIn("_ProtocolMeta", str(ctx.exception))

@@ -219,7 +219,49 @@ class RandomListSetValidationTestCase(IsolatedAsyncioTestCase):
                 cls(item=RandomInt(MIN, MAX), len=RandomInt(1, 3))
 
 
+class RandomListSetClassValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_class_as_len_is_a_type_error_at_construction(self):
+        for cls in (RandomList, RandomSet):
+            with self.subTest(cls=cls):
+                with self.assertRaisesRegex(
+                    TypeError, "the class RandomInt"
+                ) as ctx:
+                    cls(item=RandomInt(MIN, MAX), len=RandomInt)
+                self.assertNotIn("_ProtocolMeta", str(ctx.exception))
+
+    def test_a_class_as_item_is_a_type_error_naming_the_class(self):
+        for cls in (RandomList, RandomSet):
+            with self.subTest(cls=cls):
+                with self.assertRaisesRegex(
+                    TypeError, "the class RandomInt"
+                ) as ctx:
+                    cls(item=RandomInt, len=LEN)
+                self.assertNotIn("_ProtocolMeta", str(ctx.exception))
+
+
 class RandomMapValidationTestCase(IsolatedAsyncioTestCase):
+    def test_the_positional_order_is_key_value_len(self):
+        fish = RandomMap(RandomInt(1, 1), RandomInt(2, 2), 3)
+
+        self.assertEqual(next(fish), {1: 2})
+        self.assertEqual(len(list(fish)), 3)
+
+    def test_the_old_order_len_key_value_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "key"):
+            RandomMap(3, RandomInt(1, 1), RandomInt(2, 2))
+
+    def test_a_class_as_len_is_a_type_error_at_construction(self):
+        with self.assertRaisesRegex(TypeError, "the class RandomInt") as ctx:
+            RandomMap(key=RandomInt(1, 5), value=RandomInt(1, 5), len=RandomInt)
+
+        self.assertNotIn("_ProtocolMeta", str(ctx.exception))
+
+    def test_a_class_as_key_is_a_type_error_naming_the_class(self):
+        with self.assertRaisesRegex(TypeError, "the class RandomInt") as ctx:
+            RandomMap(key=RandomInt, value=RandomInt(1, 5), len=LEN)
+
+        self.assertNotIn("_ProtocolMeta", str(ctx.exception))
+
     def test_a_negative_len_is_a_value_error(self):
         with self.assertRaisesRegex(ValueError, "len"):
             RandomMap(len=-1, key=RandomInt(1, 5), value=RandomInt(1, 5))

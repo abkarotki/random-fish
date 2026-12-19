@@ -11,16 +11,17 @@ API reference generated from the code is built by `make doc` into
   `await anext(fish)` give a value of the same kind. The async path draws
   the fishes it holds through `anext()`, never through `next()`.
 - An argument documented as a fish is any object with `__next__` and
-  `__anext__` that is not a class; it need not inherit from
+  `__anext__` that is an instance, not a class; it need not inherit from
   `RandomFishInterface`.
-- A `len` argument is an `int` (0 or more) or a fish of `int`, drawn once
-  per value. A drawn negative `len` gives no items; a drawn value that is
-  not an `int` raises the `TypeError` of `range()` at the draw.
+- A `len` argument is an `int` (0 or more) or a fish of `int` (an
+  instance, not a class), drawn once per value. A drawn negative `len`
+  gives no items; a drawn value that is not an `int` raises the
+  `TypeError` of `range()` at the draw.
 - The arguments are checked when the fish is built: `TypeError` for a
   wrong type, `ValueError` for a wrong value; the message names the
   argument. A fish given where a fish is expected, if it is not one,
   raises `TypeError: <name> must be a fish (an object with __next__ and
-  __anext__), got <type>`.
+  __anext__), got <type>`; for a class, `got the class <Name>`.
 - The values come from the module-level generator of `random`:
   `random.seed()` makes them repeatable.
 - Every drawn value is logged at debug level by the logger of its module
@@ -223,11 +224,11 @@ The assumptions of the three builders are in
   can hold fewer than `len` items.
 - Errors: those of `RandomFishIterator`.
 
-### `RandomMap[K, V](len, key, value)`
+### `RandomMap[K, V](key, value, len)`
 
-- `len: LengthType`; `key: RandomFishInterface[K]`;
-  `value: RandomFishInterface[V]`. No defaults. Note the order: `len`
-  first, unlike `RandomList` and `RandomSet`.
+- `key: RandomFishInterface[K]`; `value: RandomFishInterface[V]`;
+  `len: LengthType`. No defaults. `len` is last, as in `RandomList` and
+  `RandomSet`.
 - `next()`: a `dict` of `len` drawn pairs; a repeated key keeps its last
   value, so it can hold fewer than `len` items. `iter()` yields the
   `(key, value)` tuples.

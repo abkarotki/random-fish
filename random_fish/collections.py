@@ -79,9 +79,9 @@ class RandomMap(
 ):
     def __init__(
         self,
-        len: "LengthType",
         key: "RandomFishInterface[KeyTypeVar]",
         value: "RandomFishInterface[ValueTypeVar]",
+        len: "LengthType",
     ):
         check_fish("key", key)
         check_fish("value", value)
