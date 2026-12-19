@@ -1,5 +1,10 @@
 # Random Fish
 
+[![CI](https://github.com/abkarotki/random-fish/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abkarotki/random-fish/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/random-fish)](https://pypi.org/project/random-fish/)
+[![Python](https://img.shields.io/pypi/pyversions/random-fish)](https://pypi.org/project/random-fish/)
+[![License](https://img.shields.io/pypi/l/random-fish)](LICENSE)
+
 Generates different random objects according to different strategies.
 
 ## Install
