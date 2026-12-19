@@ -1,1 +1,0 @@
-Added the `random_fish.contrib` subpackage of ready-made fishes with 100 entries each: `RandomFirstName` and `RandomSurname` in `random_fish.contrib.people`, `RandomAnimal` in `random_fish.contrib.animals`, `RandomAdjective` in `random_fish.contrib.adjectives`, `RandomColor` in `random_fish.contrib.colors`, `RandomJob` in `random_fish.contrib.jobs`.
