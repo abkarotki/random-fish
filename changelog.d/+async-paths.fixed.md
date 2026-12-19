@@ -1,1 +1,0 @@
-Fixed the async paths of `RandomMap`, `RandomString`, `RandomTemplatedString` and the length of a collection: they now use `anext()` only. `RandomDateTime` keeps the time zone of its bounds, as a random UTC offset between their offsets, draws whole seconds in `[min, max]` inclusive, and raises `TypeError` for a mix of aware and naive bounds.
