@@ -1,4 +1,4 @@
-import typing as t
+from unittest import IsolatedAsyncioTestCase
 
 from random_fish.choice import RandomChoice
 from random_fish.strings import (
@@ -7,96 +7,73 @@ from random_fish.strings import (
     RandomText,
     RandomWord,
 )
-from tests.helpers import ClassTestingHelper
 
-if t.TYPE_CHECKING:
-    ...
-
-
-class RandomStringTestCase(ClassTestingHelper[RandomString]):
-    tst_cls = RandomString
-    len: int = 5
-    chars: str = "abcde"
-
-    def setUp(self):
-        self.tst_obj = self.build_tst_obj(len=self.len, chars=self.chars)
-
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert len(tst_res) == self.len
-        for i in tst_res:
-            assert i in self.chars
-
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert len(tst_res) == self.len
-        for i in tst_res:
-            assert i in self.chars
+TEMPLATE = "{0}@mail.com"
+NAMES = ("adam", "bob", "charlie")
+ALL_TEMPLATES = [TEMPLATE.format(name) for name in NAMES]
 
 
-class RandomWordTestCase(ClassTestingHelper[RandomWord]):
-    tst_cls = RandomWord
-    len: int = 5
+class RandomStringTestCase(IsolatedAsyncioTestCase):
+    def test_next_has_the_length_and_the_chars(self):
+        fish = RandomString(len=5, chars="abcde")
 
-    def setUp(self):
-        self.tst_obj = self.build_tst_obj(len=self.len)
+        for _ in range(50):
+            value = next(fish)
+            self.assertEqual(len(value), 5)
+            self.assertTrue(set(value) <= set("abcde"))
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert len(tst_res) == self.len
+    async def test_anext_has_the_length_and_the_chars(self):
+        fish = RandomString(len=5, chars="abcde")
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert len(tst_res) == self.len
-
-
-class RandomTemplatedStringTestCase(ClassTestingHelper[RandomTemplatedString]):
-    tst_cls = RandomTemplatedString
-    template: str = "{0}@mail.com"
-    names: str = (
-        "adam",
-        "bob",
-        "charlie",
-    )
-    all_templates: list[str]
-
-    @classmethod
-    def setUpClass(cls):
-        cls.all_templates = [cls.template.format(i) for i in cls.names]
-
-    def setUp(self):
-        self.tst_obj = self.build_tst_obj(
-            self.template, RandomChoice(*self.names)
-        )
-
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert tst_res in self.all_templates
-
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert tst_res in self.all_templates
+        for _ in range(50):
+            value = await anext(fish)
+            self.assertEqual(len(value), 5)
+            self.assertTrue(set(value) <= set("abcde"))
 
 
-class RandomTextTestCase(ClassTestingHelper[RandomText]):
-    tst_cls = RandomText
-    len: int = 4
-    word_len: int = 5
+class RandomWordTestCase(IsolatedAsyncioTestCase):
+    def test_next_has_the_length(self):
+        fish = RandomWord(len=5)
 
-    def setUp(self):
-        word_fish = RandomWord(len=self.word_len)
-        self.tst_obj = self.build_tst_obj(len=self.len, word=word_fish)
+        for _ in range(50):
+            self.assertEqual(len(next(fish)), 5)
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        words = tst_res.split()
-        assert len(words) == self.len
-        for word in words:
-            assert len(word) == self.word_len
+    async def test_anext_has_the_length(self):
+        fish = RandomWord(len=5)
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        words = tst_res.split()
-        assert len(words) == self.len
-        for word in words:
-            assert len(word) == self.word_len
+        for _ in range(50):
+            self.assertEqual(len(await anext(fish)), 5)
+
+
+class RandomTemplatedStringTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_the_template_filled_in(self):
+        fish = RandomTemplatedString(TEMPLATE, RandomChoice(*NAMES))
+
+        for _ in range(50):
+            self.assertIn(next(fish), ALL_TEMPLATES)
+
+    async def test_anext_is_the_template_filled_in(self):
+        fish = RandomTemplatedString(TEMPLATE, RandomChoice(*NAMES))
+
+        for _ in range(50):
+            self.assertIn(await anext(fish), ALL_TEMPLATES)
+
+
+class RandomTextTestCase(IsolatedAsyncioTestCase):
+    def test_next_has_the_words_of_the_length(self):
+        fish = RandomText(len=4, word=RandomWord(len=5))
+
+        for _ in range(50):
+            words = next(fish).split()
+            self.assertEqual(len(words), 4)
+            for word in words:
+                self.assertEqual(len(word), 5)
+
+    async def test_anext_has_the_words_of_the_length(self):
+        fish = RandomText(len=4, word=RandomWord(len=5))
+
+        for _ in range(50):
+            words = (await anext(fish)).split()
+            self.assertEqual(len(words), 4)
+            for word in words:
+                self.assertEqual(len(word), 5)

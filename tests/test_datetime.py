@@ -1,25 +1,24 @@
 import datetime
-import typing as t
+from unittest import IsolatedAsyncioTestCase
 
 from random_fish.datetime import RandomDateTime
-from tests.helpers import ClassTestingHelper
 
-if t.TYPE_CHECKING:
-    ...
+MIN = datetime.datetime(2023, 1, 1)
+MAX = datetime.datetime(2023, 1, 10)
 
 
-class RandomDateTimeTestCase(ClassTestingHelper[RandomDateTime]):
-    tst_cls = RandomDateTime
-    min = datetime.datetime(2023, 1, 1)
-    max = datetime.datetime(2023, 1, 10)
+class RandomDateTimeTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_within_the_range(self):
+        fish = RandomDateTime(MIN, MAX)
 
-    def setUp(self):
-        self.tst_obj = self.build_tst_obj(self.min, self.max)
+        for _ in range(50):
+            self.assertLessEqual(MIN, next(fish))
+            self.assertLessEqual(next(fish), MAX)
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert self.min <= tst_res <= self.max
+    async def test_anext_is_within_the_range(self):
+        fish = RandomDateTime(MIN, MAX)
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert self.min <= tst_res <= self.max
+        for _ in range(50):
+            value = await anext(fish)
+            self.assertLessEqual(MIN, value)
+            self.assertLessEqual(value, MAX)

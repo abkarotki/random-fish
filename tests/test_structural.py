@@ -1,36 +1,11 @@
-import typing as t
 from dataclasses import dataclass
+from unittest import IsolatedAsyncioTestCase
 
+from random_fish.choice import RandomChoice
 from random_fish.scalar import RandomFloat, RandomInt
 from random_fish.structural import RandomDataclass, RandomDict, RandomTuple
-from tests.helpers import ClassTestingHelper
 
-if t.TYPE_CHECKING:
-    ...
-
-
-class RandomTupleTestCase(ClassTestingHelper[RandomTuple[tuple[int, float]]]):
-    tst_cls = RandomTuple
-    min1: int = 1
-    max1: int = 10
-    min2: int = 0.0
-    max2: int = 1.0
-
-    def setUp(self):
-        self.tst_obj = self.build_tst_obj(
-            RandomInt(self.min1, self.max1),
-            RandomFloat(self.min2, self.max2),
-        )
-
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert self.min1 <= tst_res[0] <= self.max1
-        assert self.min2 <= tst_res[1] <= self.max2
-
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert self.min1 <= tst_res[0] <= self.max1
-        assert self.min2 <= tst_res[1] <= self.max2
+NAMES = ("adam", "bob", "charlie")
 
 
 @dataclass
@@ -39,54 +14,73 @@ class TstDataclass:
     age: int
 
 
-class RandomDataclassTestCase(
-    ClassTestingHelper[RandomDataclass[TstDataclass]]
-):
-    tst_cls = RandomDataclass
-    names = ("adam", "bob", "charlie")
-    min: int = 18
-    max: int = 99
+class RandomTupleTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_a_tuple_of_the_items(self):
+        fish: RandomTuple[tuple[int, float]] = RandomTuple(
+            RandomInt(1, 10), RandomFloat(0.0, 1.0)
+        )
 
-    def setUp(self):
-        from random_fish import RandomChoice
+        for _ in range(50):
+            value = next(fish)
+            self.assertEqual(len(value), 2)
+            self.assertTrue(1 <= value[0] <= 10)
+            self.assertTrue(0.0 <= value[1] <= 1.0)
 
-        self.tst_obj = self.build_tst_obj(
+    async def test_anext_is_a_tuple_of_the_items(self):
+        fish: RandomTuple[tuple[int, float]] = RandomTuple(
+            RandomInt(1, 10), RandomFloat(0.0, 1.0)
+        )
+
+        for _ in range(50):
+            value = await anext(fish)
+            self.assertEqual(len(value), 2)
+            self.assertTrue(1 <= value[0] <= 10)
+            self.assertTrue(0.0 <= value[1] <= 1.0)
+
+
+class RandomDataclassTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_an_instance_with_the_fields(self):
+        fish: RandomDataclass[TstDataclass] = RandomDataclass(
             TstDataclass,
-            name=RandomChoice(*self.names),
-            age=RandomInt(self.min, self.max),
+            name=RandomChoice(*NAMES),
+            age=RandomInt(18, 99),
         )
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert tst_res.name in self.names
-        assert self.min <= tst_res.age <= self.max
+        for _ in range(50):
+            value = next(fish)
+            self.assertIsInstance(value, TstDataclass)
+            self.assertIn(value.name, NAMES)
+            self.assertTrue(18 <= value.age <= 99)
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert tst_res.name in self.names
-        assert self.min <= tst_res.age <= self.max
-
-
-class RandomDictTestCase(ClassTestingHelper[RandomDict]):
-    tst_cls = RandomDict
-    names = ("adam", "bob", "charlie")
-    min: int = 18
-    max: int = 99
-
-    def setUp(self):
-        from random_fish import RandomChoice
-
-        self.tst_obj = self.build_tst_obj(
-            name=RandomChoice(*self.names),
-            age=RandomInt(self.min, self.max),
+    async def test_anext_is_an_instance_with_the_fields(self):
+        fish: RandomDataclass[TstDataclass] = RandomDataclass(
+            TstDataclass,
+            name=RandomChoice(*NAMES),
+            age=RandomInt(18, 99),
         )
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert tst_res["name"] in self.names
-        assert self.min <= tst_res["age"] <= self.max
+        for _ in range(50):
+            value = await anext(fish)
+            self.assertIsInstance(value, TstDataclass)
+            self.assertIn(value.name, NAMES)
+            self.assertTrue(18 <= value.age <= 99)
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert tst_res["name"] in self.names
-        assert self.min <= tst_res["age"] <= self.max
+
+class RandomDictTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_a_dict_with_the_keys(self):
+        fish = RandomDict(name=RandomChoice(*NAMES), age=RandomInt(18, 99))
+
+        for _ in range(50):
+            value = next(fish)
+            self.assertEqual(set(value), {"name", "age"})
+            self.assertIn(value["name"], NAMES)
+            self.assertTrue(18 <= value["age"] <= 99)
+
+    async def test_anext_is_a_dict_with_the_keys(self):
+        fish = RandomDict(name=RandomChoice(*NAMES), age=RandomInt(18, 99))
+
+        for _ in range(50):
+            value = await anext(fish)
+            self.assertEqual(set(value), {"name", "age"})
+            self.assertIn(value["name"], NAMES)
+            self.assertTrue(18 <= value["age"] <= 99)

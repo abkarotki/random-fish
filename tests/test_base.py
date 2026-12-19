@@ -1,42 +1,32 @@
-import typing as t
+from unittest import IsolatedAsyncioTestCase
 
 from random_fish.base import RandomFishInterface, RandomSchoolOfFishInterface
-from tests.helpers import ClassTestingHelper
-
-if t.TYPE_CHECKING:
-    ...
 
 
-class RandomFishInterfaceTestCase(ClassTestingHelper[RandomFishInterface]):
-    tst_cls = RandomFishInterface
+class RandomFishInterfaceTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_not_implemented(self):
+        fish: RandomFishInterface[int] = RandomFishInterface()
 
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.tst_obj = cls.build_tst_obj()
-
-    def test_next(self):
         with self.assertRaises(NotImplementedError):
-            next(self.tst_obj)
+            next(fish)
 
-    async def test_anext(self):
+    async def test_anext_is_not_implemented(self):
+        fish: RandomFishInterface[int] = RandomFishInterface()
+
         with self.assertRaises(NotImplementedError):
-            await anext(self.tst_obj)
+            await anext(fish)
 
 
-class RandomSchoolOfFishInterfaceTestCase(
-    ClassTestingHelper[RandomSchoolOfFishInterface]
-):
-    tst_cls = RandomSchoolOfFishInterface
+class RandomSchoolOfFishInterfaceTestCase(IsolatedAsyncioTestCase):
+    def test_iter_is_not_implemented(self):
+        school: RandomSchoolOfFishInterface[int] = RandomSchoolOfFishInterface()
 
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.tst_obj = cls.build_tst_obj()
-
-    def test_iter(self):
         with self.assertRaises(NotImplementedError):
-            iter(self.tst_obj)
+            iter(school)
 
-    async def test_aiter(self):
+    async def test_aiter_is_not_implemented(self):
+        school: RandomSchoolOfFishInterface[int] = RandomSchoolOfFishInterface()
+
         with self.assertRaises(NotImplementedError):
-            async for _ in self.tst_obj:
+            async for _ in school:
                 pass
