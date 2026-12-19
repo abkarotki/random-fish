@@ -34,7 +34,10 @@ class RandomString(RandomFishInterface[str]):
         return val
 
     async def __anext__(self) -> str:
-        return self.__next__()
+        val = "".join([i async for i in self._iterator])
+        if __debug__:
+            logger.debug("instance: %r. value: %r.", self, val)
+        return val
 
 
 class RandomWord(RandomString):
@@ -64,7 +67,14 @@ class RandomTemplatedString(RandomFishInterface[str]):
         return val
 
     async def __anext__(self) -> str:
-        return self.__next__()
+        placeholders = [await anext(fish) for fish in self._fishes]
+        named_placeholders = {
+            name: await anext(fish) for name, fish in self._named_fishes.items()
+        }
+        val = self._template.format(*placeholders, **named_placeholders)
+        if __debug__:
+            logger.debug("instance: %r. value: %r.", self, val)
+        return val
 
 
 class RandomText(RandomFishInterface[str]):

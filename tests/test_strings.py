@@ -7,6 +7,7 @@ from random_fish.strings import (
     RandomText,
     RandomWord,
 )
+from tests.fishes import AsyncOnlyFish, SyncOnlyFish
 
 TEMPLATE = "{0}@mail.com"
 NAMES = ("adam", "bob", "charlie")
@@ -77,3 +78,44 @@ class RandomTextTestCase(IsolatedAsyncioTestCase):
             self.assertEqual(len(words), 4)
             for word in words:
                 self.assertEqual(len(word), 5)
+
+
+class NestedFishProtocolTestCase(IsolatedAsyncioTestCase):
+    async def test_anext_of_a_string_reaches_a_fish_len_by_anext(self):
+        fish = RandomString(len=AsyncOnlyFish(4), chars="abc")
+
+        self.assertEqual(len(await anext(fish)), 4)
+
+    def test_next_of_a_string_reaches_a_fish_len_by_next(self):
+        fish = RandomString(len=SyncOnlyFish(4), chars="abc")
+
+        self.assertEqual(len(next(fish)), 4)
+
+    async def test_anext_of_a_word_reaches_a_fish_len_by_anext(self):
+        fish = RandomWord(len=AsyncOnlyFish(4))
+
+        self.assertEqual(len(await anext(fish)), 4)
+
+    async def test_anext_of_a_text_reaches_a_fish_len_by_anext(self):
+        fish = RandomText(len=AsyncOnlyFish(3), word=AsyncOnlyFish("ab"))
+
+        self.assertEqual(await anext(fish), "ab ab ab")
+
+    def test_next_of_a_text_reaches_a_fish_len_by_next(self):
+        fish = RandomText(len=SyncOnlyFish(3), word=SyncOnlyFish("ab"))
+
+        self.assertEqual(next(fish), "ab ab ab")
+
+    async def test_anext_of_a_template_reaches_the_placeholders_by_anext(self):
+        fish = RandomTemplatedString(
+            "{0}-{name}", AsyncOnlyFish("a"), name=AsyncOnlyFish("b")
+        )
+
+        self.assertEqual(await anext(fish), "a-b")
+
+    def test_next_of_a_template_reaches_the_placeholders_by_next(self):
+        fish = RandomTemplatedString(
+            "{0}-{name}", SyncOnlyFish("a"), name=SyncOnlyFish("b")
+        )
+
+        self.assertEqual(next(fish), "a-b")
