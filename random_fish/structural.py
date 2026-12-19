@@ -4,9 +4,11 @@ __all__ = (
     "RandomDataclass",
 )
 
+import dataclasses
 import logging
 import typing as t
 
+from random_fish._validation import check_fish
 from random_fish.base import RandomFishInterface
 
 if t.TYPE_CHECKING:
@@ -21,6 +23,8 @@ TupleTypeVar = t.TypeVar("TupleTypeVar", bound=tuple)
 
 class RandomTuple(RandomFishInterface[TupleTypeVar], t.Generic[TupleTypeVar]):
     def __init__(self, *args: RandomFishInterface):
+        for i, fish in enumerate(args):
+            check_fish(f"argument {i}", fish)
         self._fishes = args
 
     def __next__(self) -> TupleTypeVar:
@@ -43,6 +47,8 @@ class BaseRandomStructure(
     RandomFishInterface[StructureTypeVar], t.Generic[StructureTypeVar]
 ):
     def __init__(self, **kwargs: RandomFishInterface):
+        for name, fish in kwargs.items():
+            check_fish(name, fish)
         self._named_fishes = kwargs
 
 
@@ -70,6 +76,13 @@ class RandomDataclass(
 ):
 
     def __init__(self, dataclass_type: type[DataclassTypeVar], **kwargs):
+        if not (
+            isinstance(dataclass_type, type)
+            and dataclasses.is_dataclass(dataclass_type)
+        ):
+            raise TypeError(
+                f"dataclass_type must be a dataclass type, got {dataclass_type!r}"
+            )
         super().__init__(**kwargs)
         self._cls = dataclass_type
 

@@ -188,3 +188,55 @@ class NestedFishProtocolTestCase(IsolatedAsyncioTestCase):
         fish = RandomSet(len=AsyncOnlyFish(3), item=AsyncOnlyFish(7))
 
         self.assertEqual([i async for i in fish], [7, 7, 7])
+
+
+class RandomListSetValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_negative_len_is_a_value_error(self):
+        for cls in (RandomList, RandomSet):
+            with self.subTest(cls=cls):
+                with self.assertRaisesRegex(ValueError, "len"):
+                    cls(item=RandomInt(MIN, MAX), len=-1)
+
+    def test_a_bad_len_type_is_a_type_error(self):
+        for cls in (RandomList, RandomSet):
+            for bad in (1.5, "3", None):
+                with self.subTest(cls=cls, bad=bad):
+                    with self.assertRaisesRegex(TypeError, "len"):
+                        cls(item=RandomInt(MIN, MAX), len=bad)
+
+    def test_an_item_that_is_not_a_fish_is_a_type_error(self):
+        for cls in (RandomList, RandomSet):
+            with self.subTest(cls=cls):
+                with self.assertRaisesRegex(TypeError, "item"):
+                    cls(item=5, len=LEN)
+
+    def test_a_zero_len_and_a_fish_len_are_valid(self):
+        for cls in (RandomList, RandomSet):
+            with self.subTest(cls=cls):
+                self.assertEqual(
+                    len(next(cls(item=RandomInt(MIN, MAX), len=0))), 0
+                )
+                cls(item=RandomInt(MIN, MAX), len=RandomInt(1, 3))
+
+
+class RandomMapValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_negative_len_is_a_value_error(self):
+        with self.assertRaisesRegex(ValueError, "len"):
+            RandomMap(len=-1, key=RandomInt(1, 5), value=RandomInt(1, 5))
+
+    def test_a_bad_len_type_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "len"):
+            RandomMap(len="3", key=RandomInt(1, 5), value=RandomInt(1, 5))
+
+    def test_a_key_that_is_not_a_fish_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "key"):
+            RandomMap(len=LEN, key=1, value=RandomInt(1, 5))
+
+    def test_a_value_that_is_not_a_fish_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "value"):
+            RandomMap(len=LEN, key=RandomInt(1, 5), value="x")
+
+    def test_a_zero_len_is_valid(self):
+        fish = RandomMap(len=0, key=RandomInt(1, 5), value=RandomInt(1, 5))
+
+        self.assertEqual(next(fish), {})

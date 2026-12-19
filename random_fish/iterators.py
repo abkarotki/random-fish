@@ -6,6 +6,7 @@ __all__ = (
 import logging
 import typing as t
 
+from random_fish._validation import check_fish, check_len
 from random_fish.base import RandomSchoolOfFishInterface
 
 if t.TYPE_CHECKING:
@@ -25,6 +26,8 @@ class RandomFishIterator(
     def __init__(
         self, item: "RandomFishInterface[ItemTypeVar]", len: LengthType
     ):
+        check_fish("item", item)
+        check_len(len)
         self._len = len
         self._fish = item
 

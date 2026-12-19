@@ -84,3 +84,30 @@ class RandomDictTestCase(IsolatedAsyncioTestCase):
             self.assertEqual(set(value), {"name", "age"})
             self.assertIn(value["name"], NAMES)
             self.assertTrue(18 <= value["age"] <= 99)
+
+
+class RandomTupleValidationTestCase(IsolatedAsyncioTestCase):
+    def test_an_argument_that_is_not_a_fish_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "argument 1"):
+            RandomTuple(RandomInt(1, 2), 5)
+
+
+class RandomDictValidationTestCase(IsolatedAsyncioTestCase):
+    def test_an_argument_that_is_not_a_fish_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "age"):
+            RandomDict(name=RandomChoice("a"), age=5)
+
+
+class RandomDataclassValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_type_that_is_not_a_dataclass_is_a_type_error(self):
+        class Plain:
+            pass
+
+        for bad in (Plain, TstDataclass(name="a", age=1), None):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(TypeError, "dataclass_type"):
+                    RandomDataclass(bad)  # type: ignore[arg-type]
+
+    def test_a_keyword_that_is_not_a_fish_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "age"):
+            RandomDataclass(TstDataclass, name=RandomChoice("a"), age=5)

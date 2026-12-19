@@ -5,6 +5,9 @@ __all__ = (
 )
 
 import logging
+import math
+import numbers
+import operator
 import random
 import typing as t
 
@@ -32,6 +35,14 @@ class RandomBool(RandomFishInterface[bool]):
 
 class RandomInt(RandomFishInterface[int]):
     def __init__(self, min: int, max: int):
+        for name, bound in (("min", min), ("max", max)):
+            if not isinstance(bound, numbers.Integral):
+                raise TypeError(
+                    f"{name} must be an int, got {type(bound).__name__}"
+                )
+        min, max = operator.index(min), operator.index(max)
+        if min > max:
+            raise ValueError(f"min must not exceed max, got {min} > {max}")
         self._min = min
         self._max = max
 
@@ -47,6 +58,20 @@ class RandomInt(RandomFishInterface[int]):
 
 class RandomFloat(RandomFishInterface[float]):
     def __init__(self, min: float, max: float):
+        for name, bound in (("min", min), ("max", max)):
+            if not isinstance(bound, numbers.Real):
+                raise TypeError(
+                    f"{name} must be a number, got {type(bound).__name__}"
+                )
+        for name, bound in (("min", min), ("max", max)):
+            try:
+                finite = math.isfinite(bound)
+            except OverflowError:
+                finite = False
+            if not finite:
+                raise ValueError(f"{name} must be finite, got {bound}")
+        if min > max:
+            raise ValueError(f"min must not exceed max, got {min} > {max}")
         self._min = min
         self._max = max
 

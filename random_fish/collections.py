@@ -8,6 +8,7 @@ __all__ = (
 import logging
 import typing as t
 
+from random_fish._validation import check_fish
 from random_fish.base import RandomFishInterface, RandomSchoolOfFishInterface
 from random_fish.iterators import RandomFishIterator
 from random_fish.structural import RandomTuple
@@ -82,6 +83,8 @@ class RandomMap(
         key: "RandomFishInterface[KeyTypeVar]",
         value: "RandomFishInterface[ValueTypeVar]",
     ):
+        check_fish("key", key)
+        check_fish("value", value)
         self._iterator = RandomFishIterator[tuple[KeyTypeVar, ValueTypeVar]](
             item=RandomTuple(key, value), len=len
         )

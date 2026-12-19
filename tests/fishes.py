@@ -31,3 +31,36 @@ class SyncOnlyFish(RandomFishInterface[ValueTypeVar]):
 
     async def __anext__(self) -> ValueTypeVar:
         raise AssertionError("async path used")
+
+
+class ForeignFish:
+    """A constant fish of a third party: it does not inherit the interface."""
+
+    def __init__(self, value):
+        self._value = value
+
+    def __next__(self):
+        return self._value
+
+    async def __anext__(self):
+        return self._value
+
+
+class HalfFish:
+    """Only ``__next__``: not a fish."""
+
+    def __init__(self, value):
+        self._value = value
+
+    def __next__(self):
+        return self._value
+
+
+class AsyncHalfFish:
+    """Only ``__anext__``: not a fish."""
+
+    def __init__(self, value):
+        self._value = value
+
+    async def __anext__(self):
+        return self._value

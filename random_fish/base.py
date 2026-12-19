@@ -9,16 +9,20 @@ if t.TYPE_CHECKING:
     ...
 
 
-ValueTypeVar = t.TypeVar("ValueTypeVar")
+_ValueCoTypeVar = t.TypeVar("_ValueCoTypeVar", covariant=True)
 
 
-class RandomFishInterface(t.Generic[ValueTypeVar]):
+@t.runtime_checkable
+class RandomFishInterface(t.Protocol[_ValueCoTypeVar]):
+    """Anything with ``__next__`` and ``__anext__`` is a fish."""
 
-    def __next__(self) -> ValueTypeVar:
-        raise NotImplementedError(f"{self.__class__}.__next__")
+    def __next__(self) -> _ValueCoTypeVar:
+        cls = self.__class__  # a real statement: the method is not abstract
+        raise NotImplementedError(f"{cls}.__next__")
 
-    async def __anext__(self) -> ValueTypeVar:
-        raise NotImplementedError(f"{self.__class__}.__anext__")
+    async def __anext__(self) -> _ValueCoTypeVar:
+        cls = self.__class__  # a real statement: the method is not abstract
+        raise NotImplementedError(f"{cls}.__anext__")
 
 
 ItemTypeVar = t.TypeVar("ItemTypeVar")

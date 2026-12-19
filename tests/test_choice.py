@@ -36,3 +36,32 @@ class RandomEnumChoiceTestCase(IsolatedAsyncioTestCase):
 
         for _ in range(50):
             self.assertIn(await anext(fish), TstEnum)
+
+
+class RandomChoiceValidationTestCase(IsolatedAsyncioTestCase):
+    def test_no_choices_is_a_value_error(self):
+        with self.assertRaisesRegex(ValueError, "choices"):
+            RandomChoice()
+
+    def test_one_choice_is_valid(self):
+        fish = RandomChoice("a")
+
+        self.assertEqual(next(fish), "a")
+
+
+class RandomEnumChoiceValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_non_enum_is_a_type_error(self):
+        class Plain:
+            pass
+
+        for bad in (Plain, TstEnum.A, [1, 2], None, "A"):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(TypeError, "enum"):
+                    RandomEnumChoice(bad)  # type: ignore[type-var]
+
+    def test_an_enum_without_members_is_a_value_error(self):
+        class Empty(Enum):
+            pass
+
+        with self.assertRaisesRegex(ValueError, "enum"):
+            RandomEnumChoice(Empty)

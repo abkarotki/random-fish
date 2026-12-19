@@ -52,3 +52,36 @@ class RandomFishIteratorTestCase(IsolatedAsyncioTestCase):
         fish = RandomFishIterator(item=SyncOnlyFish("x"), len=SyncOnlyFish(2))
 
         self.assertEqual(list(fish), ["x", "x"])
+
+
+class RandomFishIteratorValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_negative_len_is_a_value_error(self):
+        with self.assertRaisesRegex(ValueError, "len"):
+            RandomFishIterator(item=RandomInt(1, 2), len=-1)
+
+    def test_a_len_that_is_neither_int_nor_fish_is_a_type_error(self):
+        for bad in (1.5, "3", None, [3]):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(TypeError, "len"):
+                    RandomFishIterator(
+                        item=RandomInt(1, 2), len=bad  # type: ignore[arg-type]
+                    )
+
+    def test_a_zero_len_is_valid(self):
+        fish = RandomFishIterator(item=RandomInt(1, 2), len=0)
+
+        self.assertEqual(list(fish), [])
+
+    def test_a_fish_len_is_valid(self):
+        fish = RandomFishIterator(item=RandomInt(1, 2), len=RandomInt(2, 3))
+
+        self.assertIn(len(list(fish)), (2, 3))
+
+    def test_a_fish_len_is_not_checked_at_construction(self):
+        RandomFishIterator(item=RandomInt(1, 2), len=RandomInt(-5, -1))
+
+    def test_an_item_that_is_not_a_fish_is_a_type_error(self):
+        for bad in (1, "a", None, RandomInt):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(TypeError, "item"):
+                    RandomFishIterator(item=bad, len=2)  # type: ignore[arg-type]

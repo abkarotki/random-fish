@@ -9,6 +9,7 @@ import logging
 import typing as t
 from string import ascii_letters
 
+from random_fish._validation import check_fish
 from random_fish.base import RandomFishInterface
 from random_fish.choice import RandomChoice
 from random_fish.iterators import RandomFishIterator
@@ -23,6 +24,10 @@ logger = logging.getLogger(__name__)
 class RandomString(RandomFishInterface[str]):
 
     def __init__(self, len: "LengthType", chars: str):
+        if not isinstance(chars, str):
+            raise TypeError(f"chars must be a str, got {type(chars).__name__}")
+        if not chars:
+            raise ValueError("chars must not be empty")
         self._iterator = RandomFishIterator[str](
             item=RandomChoice(*chars), len=len
         )
@@ -52,6 +57,14 @@ class RandomTemplatedString(RandomFishInterface[str]):
         *args: "RandomFishInterface[str]",
         **kwargs: "RandomFishInterface[str]",
     ):
+        if not isinstance(template, str):
+            raise TypeError(
+                f"template must be a str, got {type(template).__name__}"
+            )
+        for i, fish in enumerate(args):
+            check_fish(f"argument {i}", fish)
+        for name, fish in kwargs.items():
+            check_fish(name, fish)
         self._template = template
         self._fishes = args
         self._named_fishes = kwargs
@@ -79,6 +92,7 @@ class RandomTemplatedString(RandomFishInterface[str]):
 
 class RandomText(RandomFishInterface[str]):
     def __init__(self, len: "LengthType", word: RandomFishInterface[str]):
+        check_fish("word", word)
         self._iterator = RandomFishIterator[str](item=word, len=len)
 
     def __next__(self) -> str:
