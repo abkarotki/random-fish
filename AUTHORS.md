@@ -2,7 +2,7 @@ Authors
 =======
 
 ## Owners:
-* Aliaksandr Karotki, abkorotky@gmail.com.
+* Aliaksandr Karotki, abkarotki@gmail.com.
 
 ## Developers:
-* Aliaksandr Karotki, abkorotky@gmail.com.
+* Aliaksandr Karotki, abkarotki@gmail.com.

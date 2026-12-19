@@ -1,10 +1,12 @@
-Welcome to Random Fish documentation!
-================================
+Random Fish
+===========
 
-Generates different random objects according to different strategies
+Generates different random objects according to different strategies.
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
+
+   modules/random_fish
 
 
 Indices and tables

@@ -4,13 +4,7 @@ Generates different random objects according to different strategies.
 """
 
 __all__ = (
-    "NAME",
-    "TITLE",
-    "DESCRIPTION",
-    "VERSION",
-    "PY_VERSION",
-    "AUTHOR",
-    "AUTHOR_EMAIL",
+    "__version__",
     "RandomBool",
     "RandomFloat",
     "RandomInt",
@@ -30,6 +24,8 @@ __all__ = (
     "RandomMap",
 )
 
+from importlib.metadata import version as _dist_version
+
 from random_fish.choice import RandomChoice, RandomEnumChoice
 from random_fish.collections import RandomList, RandomMap, RandomSet
 from random_fish.datetime import RandomDateTime
@@ -47,21 +43,4 @@ from random_fish.structural import (
     RandomTuple,
 )
 
-NAME = "random-fish"
-TITLE = "Random Fish"
-DESCRIPTION = (
-    "Generates different random objects according to different strategies"
-)
-
-VERSION = (
-    0,
-    2,
-    0,
-)
-PY_VERSION = (
-    3,
-    13,
-)
-
-AUTHOR = "Aliaksandr Karotki"
-AUTHOR_EMAIL = "abkorotky@gmail.com"
+__version__ = _dist_version("random-fish")
