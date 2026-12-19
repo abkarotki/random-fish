@@ -1,54 +1,53 @@
-import typing as t
+from unittest import IsolatedAsyncioTestCase
 
 from random_fish.scalar import RandomBool, RandomFloat, RandomInt
-from tests.helpers import ClassTestingHelper
-
-if t.TYPE_CHECKING:
-    ...
 
 
-class RandomBoolTestCase(ClassTestingHelper[RandomBool]):
-    tst_cls = RandomBool
+class RandomBoolTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_a_bool(self):
+        fish = RandomBool()
 
-    def setUp(self):
-        self.tst_obj = self.build_tst_obj()
+        for _ in range(50):
+            self.assertIn(next(fish), (True, False))
 
-    def test_next(self):
-        self.assertIn(next(self.tst_obj), (True, False))
+    async def test_anext_is_a_bool(self):
+        fish = RandomBool()
 
-    async def test_anext(self):
-        self.assertIn(await anext(self.tst_obj), (True, False))
-
-
-class RandomIntTestCase(ClassTestingHelper[RandomInt]):
-    tst_cls = RandomInt
-    min: int = 1
-    max: int = 10
-
-    def setUp(self):
-        self.tst_obj = self.build_tst_obj(self.min, self.max)
-
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert self.min <= tst_res <= self.max
-
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert self.min <= tst_res <= self.max
+        for _ in range(50):
+            self.assertIn(await anext(fish), (True, False))
 
 
-class RandomFloatTestCase(ClassTestingHelper[RandomFloat]):
-    tst_cls = RandomFloat
-    min: float = 0.0
-    max: float = 1.0
+class RandomIntTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_an_int_within_the_range(self):
+        fish = RandomInt(1, 10)
 
-    def setUp(self):
-        self.tst_obj = self.build_tst_obj(self.min, self.max)
+        for _ in range(50):
+            value = next(fish)
+            self.assertIsInstance(value, int)
+            self.assertTrue(1 <= value <= 10)
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert self.min <= tst_res <= self.max
+    async def test_anext_is_an_int_within_the_range(self):
+        fish = RandomInt(1, 10)
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert self.min <= tst_res <= self.max
+        for _ in range(50):
+            value = await anext(fish)
+            self.assertIsInstance(value, int)
+            self.assertTrue(1 <= value <= 10)
+
+
+class RandomFloatTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_a_float_within_the_range(self):
+        fish = RandomFloat(0.0, 1.0)
+
+        for _ in range(50):
+            value = next(fish)
+            self.assertIsInstance(value, float)
+            self.assertTrue(0.0 <= value <= 1.0)
+
+    async def test_anext_is_a_float_within_the_range(self):
+        fish = RandomFloat(0.0, 1.0)
+
+        for _ in range(50):
+            value = await anext(fish)
+            self.assertIsInstance(value, float)
+            self.assertTrue(0.0 <= value <= 1.0)

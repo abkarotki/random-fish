@@ -1,128 +1,134 @@
-import typing as t
+from unittest import IsolatedAsyncioTestCase
 
 from random_fish.collections import RandomList, RandomMap, RandomSet
 from random_fish.scalar import RandomInt
-from tests.helpers import ClassTestingHelper
 
-if t.TYPE_CHECKING:
-    ...
+LEN = 5
+MIN = 1
+MAX = 10
 
 
-class RandomListTestCase(ClassTestingHelper[RandomList[int]]):
-    tst_cls = RandomList
-    len: int = 5
-    min: int = 1
-    max: int = 10
+class RandomListTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_a_list_of_the_length(self):
+        fish = RandomList(len=LEN, item=RandomInt(MIN, MAX))
 
-    def setUp(self) -> None:
-        self.tst_obj = self.build_tst_obj(
-            len=self.len, item=RandomInt(self.min, self.max)
+        value = next(fish)
+
+        self.assertEqual(len(value), LEN)
+        for i in value:
+            self.assertTrue(MIN <= i <= MAX)
+
+    async def test_anext_is_a_list_of_the_length(self):
+        fish = RandomList(len=LEN, item=RandomInt(MIN, MAX))
+
+        value = await anext(fish)
+
+        self.assertEqual(len(value), LEN)
+        for i in value:
+            self.assertTrue(MIN <= i <= MAX)
+
+    def test_iter_yields_the_length_of_items(self):
+        fish = RandomList(len=LEN, item=RandomInt(MIN, MAX))
+
+        items = list(fish)
+
+        self.assertEqual(len(items), LEN)
+        for i in items:
+            self.assertTrue(MIN <= i <= MAX)
+
+    async def test_aiter_yields_the_length_of_items(self):
+        fish = RandomList(len=LEN, item=RandomInt(MIN, MAX))
+
+        items = [i async for i in fish]
+
+        self.assertEqual(len(items), LEN)
+        for i in items:
+            self.assertTrue(MIN <= i <= MAX)
+
+
+class RandomSetTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_a_set_of_at_most_the_length(self):
+        fish = RandomSet(len=LEN, item=RandomInt(MIN, MAX))
+
+        value = next(fish)
+
+        self.assertLessEqual(len(value), LEN)
+        for i in value:
+            self.assertTrue(MIN <= i <= MAX)
+
+    async def test_anext_is_a_set_of_at_most_the_length(self):
+        fish = RandomSet(len=LEN, item=RandomInt(MIN, MAX))
+
+        value = await anext(fish)
+
+        self.assertLessEqual(len(value), LEN)
+        for i in value:
+            self.assertTrue(MIN <= i <= MAX)
+
+    def test_iter_yields_at_most_the_length_of_items(self):
+        fish = RandomSet(len=LEN, item=RandomInt(MIN, MAX))
+
+        items = list(fish)
+
+        self.assertLessEqual(len(items), LEN)
+        for i in items:
+            self.assertTrue(MIN <= i <= MAX)
+
+    async def test_aiter_yields_at_most_the_length_of_items(self):
+        fish = RandomSet(len=LEN, item=RandomInt(MIN, MAX))
+
+        items = [i async for i in fish]
+
+        self.assertLessEqual(len(items), LEN)
+        for i in items:
+            self.assertTrue(MIN <= i <= MAX)
+
+
+class RandomMapTestCase(IsolatedAsyncioTestCase):
+    def test_next_is_a_dict_of_at_most_the_length(self):
+        fish = RandomMap(
+            len=LEN, key=RandomInt(MIN, MAX), value=RandomInt(MIN, MAX)
         )
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert len(tst_res) == self.len
-        for i in tst_res:
-            assert self.min <= i <= self.max
+        value = next(fish)
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert len(tst_res) == self.len
-        for i in tst_res:
-            assert self.min <= i <= self.max
+        self.assertLessEqual(len(value), LEN)
+        for k, v in value.items():
+            self.assertTrue(MIN <= k <= MAX)
+            self.assertTrue(MIN <= v <= MAX)
 
-    def test_iter(self):
-        counter = 0
-        for i in self.tst_obj:
-            counter += 1
-            assert self.min <= i <= self.max
-        assert counter == self.len
-
-    async def test_aiter(self):
-        counter = 0
-        async for i in self.tst_obj:
-            counter += 1
-            assert self.min <= i <= self.max
-        assert counter == self.len
-
-
-class RandomSetTestCase(ClassTestingHelper[RandomSet[int]]):
-    tst_cls = RandomSet
-    len: int = 5
-    min: int = 1
-    max: int = 10
-
-    def setUp(self) -> None:
-        self.tst_obj = self.build_tst_obj(
-            len=self.len, item=RandomInt(self.min, self.max)
+    async def test_anext_is_a_dict_of_at_most_the_length(self):
+        fish = RandomMap(
+            len=LEN, key=RandomInt(MIN, MAX), value=RandomInt(MIN, MAX)
         )
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert len(tst_res) <= self.len
-        for i in tst_res:
-            assert self.min <= i <= self.max
+        value = await anext(fish)
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert len(tst_res) <= self.len
-        for i in tst_res:
-            assert self.min <= i <= self.max
+        self.assertLessEqual(len(value), LEN)
+        for k, v in value.items():
+            self.assertTrue(MIN <= k <= MAX)
+            self.assertTrue(MIN <= v <= MAX)
 
-    def test_iter(self):
-        counter = 0
-        for i in self.tst_obj:
-            counter += 1
-            assert self.min <= i <= self.max
-        assert counter <= self.len
-
-    async def test_aiter(self):
-        counter = 0
-        async for i in self.tst_obj:
-            counter += 1
-            assert self.min <= i <= self.max
-        assert counter <= self.len
-
-
-class RandomMapTestCase(ClassTestingHelper[RandomMap[int, int]]):
-    tst_cls = RandomMap
-    len: int = 5
-    min: int = 1
-    max: int = 10
-
-    def setUp(self) -> None:
-        self.tst_obj = self.build_tst_obj(
-            len=self.len,
-            key=RandomInt(self.min, self.max),
-            value=RandomInt(self.min, self.max),
+    def test_iter_yields_at_most_the_length_of_pairs(self):
+        fish = RandomMap(
+            len=LEN, key=RandomInt(MIN, MAX), value=RandomInt(MIN, MAX)
         )
 
-    def test_next(self):
-        tst_res = next(self.tst_obj)
-        assert len(tst_res) <= self.len
-        for k, v in tst_res.items():
-            assert self.min <= k <= self.max
-            assert self.min <= v <= self.max
+        pairs = list(fish)
 
-    async def test_anext(self):
-        tst_res = await anext(self.tst_obj)
-        assert len(tst_res) <= self.len
-        for k, v in tst_res.items():
-            assert self.min <= k <= self.max
-            assert self.min <= v <= self.max
+        self.assertLessEqual(len(pairs), LEN)
+        for k, v in pairs:
+            self.assertTrue(MIN <= k <= MAX)
+            self.assertTrue(MIN <= v <= MAX)
 
-    def test_iter(self):
-        counter = 0
-        for k, v in self.tst_obj:
-            counter += 1
-            assert self.min <= k <= self.max
-            assert self.min <= v <= self.max
-        assert counter <= self.len
+    async def test_aiter_yields_at_most_the_length_of_pairs(self):
+        fish = RandomMap(
+            len=LEN, key=RandomInt(MIN, MAX), value=RandomInt(MIN, MAX)
+        )
 
-    async def test_aiter(self):
-        counter = 0
-        async for k, v in self.tst_obj:
-            counter += 1
-            assert self.min <= k <= self.max
-            assert self.min <= v <= self.max
-        assert counter <= self.len
+        pairs = [p async for p in fish]
+
+        self.assertLessEqual(len(pairs), LEN)
+        for k, v in pairs:
+            self.assertTrue(MIN <= k <= MAX)
+            self.assertTrue(MIN <= v <= MAX)
