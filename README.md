@@ -23,8 +23,10 @@ See `examples/demo/` for nested generators, sync and async.
 
 ## Documentation
 
+- [Tutorial](docs/tutorial.md)
 - How-to: [relative to now](docs/how-to/relative-dates.md),
   [ready-made fishes (contrib)](docs/how-to/contrib.md)
+- [Reference](docs/reference.md)
 - [Explanation](docs/explanation.md)
 
 Contributing: [docs/contributing.md](docs/contributing.md).
