@@ -37,6 +37,8 @@ class BaseRandomChoice(
 
 class RandomChoice(BaseRandomChoice[ValueTypeVar], t.Generic[ValueTypeVar]):
     def __init__(self, *choices: ValueTypeVar):
+        if not choices:
+            raise ValueError("choices must not be empty")
         self._choices = choices
 
 
@@ -46,4 +48,10 @@ EnumTypeVar = t.TypeVar("EnumTypeVar", bound=Enum)
 class RandomEnumChoice(BaseRandomChoice[EnumTypeVar], t.Generic[EnumTypeVar]):
 
     def __init__(self, enum: type[EnumTypeVar]):
+        if not (isinstance(enum, type) and issubclass(enum, Enum)):
+            raise TypeError(f"enum must be an Enum subclass, got {enum!r}")
+        if not len(enum):
+            raise ValueError(
+                f"enum must have members, {enum.__name__} has none"
+            )
         self._choices = tuple(list(enum))

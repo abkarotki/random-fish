@@ -1,0 +1,1 @@
+Made the constructors reject bad arguments at creation with `ValueError` (a wrong value, such as a negative `len`, `min` above `max` or no choices) or `TypeError` (a wrong type, such as an item that is not a fish), where they used to fail at the first draw or return garbage.

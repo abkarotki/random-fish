@@ -274,3 +274,29 @@ class RandomDateTimeEdgesTestCase(IsolatedAsyncioTestCase):
     def test_a_naive_min_with_an_aware_max_raises_type_error(self):
         with self.assertRaisesRegex(TypeError, "both aware or both naive"):
             RandomDateTime(MIN, MAX.replace(tzinfo=UTC))
+
+
+class RandomDateTimeValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_bound_that_is_not_a_datetime_is_a_type_error(self):
+        for bad in (datetime.date(2023, 1, 1), "2023-01-01", 5, None):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(TypeError, "min"):
+                    RandomDateTime(bad, MAX)  # type: ignore[arg-type]
+                with self.assertRaisesRegex(TypeError, "max"):
+                    RandomDateTime(MIN, bad)  # type: ignore[arg-type]
+
+    def test_max_before_min_is_a_value_error(self):
+        with self.assertRaisesRegex(ValueError, "before"):
+            RandomDateTime(MAX, MIN)
+
+    def test_no_whole_second_between_the_bounds_is_a_value_error(self):
+        lo = datetime.datetime(2023, 1, 1, 12, 0, 0, 200_000)
+        hi = datetime.datetime(2023, 1, 1, 12, 0, 0, 800_000)
+
+        with self.assertRaisesRegex(ValueError, "second"):
+            RandomDateTime(lo, hi)
+
+    def test_min_equal_to_max_on_a_whole_second_is_valid(self):
+        fish = RandomDateTime(MIN, MIN)
+
+        self.assertEqual(next(fish), MIN)

@@ -29,12 +29,23 @@ class RandomDateTime(RandomFishInterface["datetime.datetime"]):
     between the offsets of the bounds (naive bounds give naive values)."""
 
     def __init__(self, min: "datetime.datetime", max: "datetime.datetime"):
+        for name, bound in (("min", min), ("max", max)):
+            if not isinstance(bound, datetime.datetime):
+                raise TypeError(
+                    f"{name} must be a datetime, got {type(bound).__name__}"
+                )
         lo = math.ceil(min.timestamp())
         hi = math.floor(max.timestamp())
         a, b = _offset(min), _offset(max)
         if (a is None) != (b is None):
             raise TypeError(
                 "min and max must be both aware or both naive datetimes"
+            )
+        if max < min:
+            raise ValueError(f"max must not be before min, got {max} < {min}")
+        if lo > hi:
+            raise ValueError(
+                "min and max must have a whole second between them"
             )
         self._fish = RandomInt(lo, hi)
         self._zone = (

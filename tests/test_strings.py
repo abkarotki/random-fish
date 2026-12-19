@@ -119,3 +119,76 @@ class NestedFishProtocolTestCase(IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(next(fish), "a-b")
+
+
+class RandomStringValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_negative_len_is_a_value_error(self):
+        with self.assertRaisesRegex(ValueError, "len"):
+            RandomString(-1, "abc")
+
+    def test_a_bad_len_type_is_a_type_error(self):
+        for bad in (1.5, "3", None):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(TypeError, "len"):
+                    RandomString(bad, "abc")  # type: ignore[arg-type]
+
+    def test_chars_that_is_not_a_str_is_a_type_error(self):
+        for bad in (["a", "b"], None, 5):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(TypeError, "chars"):
+                    RandomString(3, bad)  # type: ignore[arg-type]
+
+    def test_empty_chars_is_a_value_error(self):
+        with self.assertRaisesRegex(ValueError, "chars"):
+            RandomString(3, "")
+
+    def test_a_zero_len_and_a_fish_len_are_valid(self):
+        self.assertEqual(next(RandomString(0, "abc")), "")
+        RandomString(RandomChoice(1, 2), "abc")
+
+
+class RandomWordValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_negative_len_is_a_value_error(self):
+        with self.assertRaisesRegex(ValueError, "len"):
+            RandomWord(-1)
+
+    def test_a_bad_len_type_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "len"):
+            RandomWord("3")  # type: ignore[arg-type]
+
+    def test_a_zero_len_is_valid(self):
+        self.assertEqual(next(RandomWord(0)), "")
+
+
+class RandomTemplatedStringValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_template_that_is_not_a_str_is_a_type_error(self):
+        for bad in (5, None, b"{0}"):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(TypeError, "template"):
+                    RandomTemplatedString(
+                        bad, RandomChoice("a")  # type: ignore[arg-type]
+                    )
+
+    def test_a_positional_argument_that_is_not_a_fish_is_a_type_error(self):
+        with self.assertRaises(TypeError):
+            RandomTemplatedString(
+                "{0}{1}", RandomChoice("a"), "b"  # type: ignore[arg-type]
+            )
+
+    def test_a_named_argument_that_is_not_a_fish_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "name"):
+            RandomTemplatedString("{name}", name="bob")  # type: ignore[arg-type]
+
+
+class RandomTextValidationTestCase(IsolatedAsyncioTestCase):
+    def test_a_negative_len_is_a_value_error(self):
+        with self.assertRaisesRegex(ValueError, "len"):
+            RandomText(-1, RandomWord(3))
+
+    def test_a_bad_len_type_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "len"):
+            RandomText("3", RandomWord(3))  # type: ignore[arg-type]
+
+    def test_a_word_that_is_not_a_fish_is_a_type_error(self):
+        with self.assertRaisesRegex(TypeError, "word"):
+            RandomText(3, "word")  # type: ignore[arg-type]
