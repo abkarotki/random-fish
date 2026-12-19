@@ -14,7 +14,10 @@ _ValueCoTypeVar = t.TypeVar("_ValueCoTypeVar", covariant=True)
 
 @t.runtime_checkable
 class RandomFishInterface(t.Protocol[_ValueCoTypeVar]):
-    """Anything with ``__next__`` and ``__anext__`` is a fish."""
+    """Anything with ``__next__`` and ``__anext__`` is a fish.
+
+    A fish is an instance: a class is not one, give an instance.
+    """
 
     def __next__(self) -> _ValueCoTypeVar:
         cls = self.__class__  # a real statement: the method is not abstract
