@@ -7,7 +7,7 @@ interpreters; everything goes through `make`:
 git clone https://github.com/abkarotki/random-fish.git
 cd random-fish
 make            # the list of targets
-make check      # what CI runs: lint, test, coverage, wheel-test, doc, cl-check
+make check      # what CI runs: lint, coverage, wheel-test, doc, cl-check
 make format     # isort, black
 make wheel-test # the tests on the built wheel, Python 3.13, 3.14, 3.15
 ```
